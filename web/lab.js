@@ -1,0 +1,333 @@
+const byId = id => document.getElementById(id);
+const angles = [[0, 90], [45, 135]];
+const ink = basis => basis ? "var(--blue)" : "var(--green)";
+const duration = 2600;
+const hitTime = 0.56;
+const landTime = 0.80;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+let photons = [];
+let current = 0;
+let elapsed = 0;
+let frame = 0;
+let lastTime = 0;
+let single = false;
+let announced = "";
+let layout;
+const narrow = matchMedia("(max-width: 620px)");
+let basisColumns = [];
+
+function position(element, x, y) {
+  element.setAttribute("transform", "translate(" + x + " " + y + ")");
+}
+
+function rotate(element, angle) {
+  element.setAttribute("transform", "rotate(" + (-angle) + ")");
+}
+
+function resize() {
+  const width = byId("scene").getBoundingClientRect().width;
+  const compact = width < 500;
+  const left = compact ? 37 : width * 0.10;
+  const right = width - (compact ? 58 : width * 0.12);
+  const middle = left + (right - left) * 0.61;
+  layout = {left, middle, right, y: 108, spread: 52};
+  byId("scene").setAttribute("viewBox", "0 0 " + width + " 216");
+  position(byId("source"), left, 108);
+  position(byId("analyzer"), middle, 108);
+  byId("incoming").setAttribute("d", "M" + left + " 108H" + middle);
+  for (const bit of [0, 1]) {
+    const y = 108 + (bit ? 52 : -52);
+    position(byId("port" + bit), right, y);
+    byId("path" + bit).setAttribute("d", "M" + middle + " 108L" + right + " " + y);
+  }
+  draw();
+}
+
+function draw() {
+  const p = photons[current];
+  if (!p || !layout) return;
+  const {left, middle, right, y, spread} = layout;
+  const t = elapsed / duration;
+  const projected = t >= hitTime;
+  const landed = t >= landTime;
+  const basis = projected ? p.detector : p.basis;
+  const angle = angles[basis][projected ? p.reading : p.bit];
+  const portion = projected ? Math.min(1, (t - hitTime) / (landTime - hitTime)) : t / hitTime;
+  const endY = y + (p.reading ? spread : -spread);
+  let x = projected ? middle + (right - middle) * portion : left + (middle - left) * portion;
+  let py = projected ? y + (endY - y) * portion : y;
+  if (reducedMotion.matches) {
+    x = projected ? right : left;
+    py = projected ? endY : y;
+  }
+  const dot = byId("photon");
+  dot.style.setProperty("--ink", ink(basis));
+  dot.setAttribute("visibility", landed || t === 0 ? "hidden" : "visible");
+  position(dot, x, py);
+  rotate(dot.querySelector("use"), angle);
+  const port = byId("port" + p.reading);
+  port.classList.toggle("hit", landed);
+  byId("path" + p.reading).style.stroke = landed ? ink(p.detector) : "";
+  const phase = !projected ? "flight" : landed ? "landed" : "measurement";
+  if (phase === announced) return;
+  announced = phase;
+  let text = "Фотон летит к измерителю.";
+  if (phase === "measurement") text = "Боб измеряет поляризацию.";
+  if (landed) text = p.basis === p.detector
+    ? "Базисы совпали. Боб получил бит " + p.reading + "."
+    : "Базисы разные. Случайный результат — " + p.reading + ".";
+  byId("explanation").textContent = text;
+}
+
+function selectPhoton(index) {
+  for (const cell of basisColumns[current] || []) cell.classList.remove("chosen");
+  basisColumns[current]?.[0].firstChild.setAttribute("tabindex", "-1");
+  current = index;
+  elapsed = 0;
+  announced = "";
+  const p = photons[current];
+  const sent = angles[p.basis][p.bit];
+  byId("number").textContent = "Фотон " + (current + 1) + " из " + photons.length;
+  byId("sentAngle").textContent = sent + "° · бит " + p.bit;
+  byId("source").style.color = ink(p.basis);
+  byId("basisName").textContent = p.detector ? "Базис ×" : "Базис +";
+  byId("analyzer").style.color = ink(p.detector);
+  rotate(byId("emitter"), sent);
+  rotate(byId("axes"), p.detector ? 45 : 0);
+  for (const bit of [0, 1]) {
+    const port = byId("port" + bit);
+    rotate(port.querySelector("use"), angles[p.detector][bit]);
+    port.style.setProperty("--ink", ink(p.detector));
+    port.classList.remove("hit");
+    byId("path" + bit).style.stroke = "";
+  }
+  for (const cell of basisColumns[index]) cell.classList.add("chosen");
+  basisColumns[index][0].firstChild.tabIndex = 0;
+  draw();
+}
+
+function stop() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  const finished = current === photons.length - 1 && elapsed >= duration;
+  byId("play").textContent = finished ? "Повторить" : "Пуск";
+}
+
+function tick(time) {
+  if (lastTime) elapsed = Math.min(duration, elapsed + Math.min(150, time - lastTime));
+  lastTime = time;
+  draw();
+  if (elapsed === duration) {
+    if (single || current === photons.length - 1) { stop(); return; }
+    selectPhoton(current + 1);
+  }
+  frame = requestAnimationFrame(tick);
+}
+
+function play(oneOnly) {
+  stop();
+  if (elapsed >= duration) selectPhoton((current + 1) % photons.length);
+  single = oneOnly;
+  lastTime = 0;
+  byId("play").textContent = "Пауза";
+  frame = requestAnimationFrame(tick);
+}
+
+function buildBasisTable() {
+  const groupSize = narrow.matches ? 8 : 16;
+  const groups = document.createDocumentFragment();
+  basisColumns = [];
+  for (let start = 0; start < photons.length; start += groupSize) {
+    const group = document.createElement("tbody");
+    const rows = ["Фотон", "Алиса", "Боб"].map(label => {
+      const row = group.insertRow();
+      const heading = document.createElement("th");
+      heading.scope = "row";
+      heading.textContent = label;
+      row.append(heading);
+      return row;
+    });
+    for (let i = start; i < Math.min(start + groupSize, photons.length); i++) {
+      const cells = rows.map(row => row.insertCell());
+      const button = document.createElement("button");
+      button.textContent = i + 1;
+      button.dataset.index = i;
+      button.tabIndex = i === current ? 0 : -1;
+      button.setAttribute("aria-label", "Измерить фотон " + (i + 1));
+      cells[0].append(button);
+      [photons[i].basis, photons[i].detector].forEach((basis, j) => {
+        cells[j + 1].textContent = basis ? "×" : "+";
+        cells[j + 1].style.color = ink(basis);
+      });
+      if (i === current) cells.forEach(cell => cell.classList.add("chosen"));
+      basisColumns.push(cells);
+    }
+    groups.append(group);
+  }
+  byId("basisTable").replaceChildren(groups);
+}
+
+function replayPhoton(index) {
+  stop();
+  selectPhoton(index);
+  play(true);
+}
+
+byId("basisTable").onclick = event => {
+  const button = event.target.closest("button[data-index]");
+  if (button) replayPhoton(Number(button.dataset.index));
+};
+byId("basisTable").onkeydown = event => {
+  if (!event.target.matches("button")) return;
+  const index = Number(event.target.dataset.index);
+  const destinations = {ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: photons.length - 1};
+  if (!(event.key in destinations)) return;
+  event.preventDefault();
+  const next = Math.max(0, Math.min(photons.length - 1, destinations[event.key]));
+  replayPhoton(next);
+  basisColumns[next][0].firstChild.focus();
+};
+narrow.addEventListener("change", buildBasisTable);
+
+function loadPhotons(fullSequence) {
+  stop();
+  photons = fullSequence;
+  current = 0;
+  buildBasisTable();
+  byId("basisScroll").scrollTop = 0;
+  selectPhoton(0);
+  byId("play").disabled = byId("step").disabled = false;
+  if (!reducedMotion.matches) play(false);
+}
+
+// The local Python session supplies the key and ciphertext for both views.
+let messageBits, sent = 0, bitTimer = 0;
+let byteRows = [];
+const binaryByte = value => value.toString(2).padStart(8, "0");
+
+function pauseBits() {
+  clearInterval(bitTimer);
+  bitTimer = 0;
+}
+
+function updateByte(index) {
+  const start = index * 8;
+  const count = Math.max(0, Math.min(8, sent - start));
+  const row = byteRows[index];
+  for (const [cell, bits] of [[3, messageBits.wire], [4, messageBits.bob]]) {
+    row.cells[cell].textContent = bits.slice(start, start + count).padEnd(8, "·");
+  }
+  row.classList.toggle("current-byte", sent > start && sent <= start + 8);
+}
+
+function showBits(count) {
+  const total = messageBits.alice.length;
+  if (count === total) pauseBits();
+  const previous = sent;
+  sent = count;
+  // During playback most updates touch just one byte.
+  const first = Math.floor(Math.max(0, Math.min(previous, sent) - 1) / 8);
+  const last = Math.floor(Math.max(0, Math.max(previous, sent) - 1) / 8);
+  for (let i = first; i <= last; i++) updateByte(i);
+  byId("bitCount").textContent = sent + " из " + total + " бит";
+  byId("bitPlay").textContent = bitTimer ? "Пауза" : sent === total ? "Повторить передачу" : "Передавать";
+  byId("bitEnd").disabled = sent === total;
+  const i = sent - 1;
+  byId("aliceBit").textContent = messageBits.alice[i] ?? "—";
+  byId("wireBit").textContent = messageBits.wire[i] ?? "—";
+  byId("bobBit").textContent = messageBits.bob[i] ?? "—";
+  byId("equation").textContent = sent
+    ? "Бит № " + sent + " · Алиса: " + messageBits.alice[i] + " ⊕ " + messageBits.key[i] +
+      " = " + messageBits.wire[i] + " · Боб: " + messageBits.wire[i] + " ⊕ " +
+      messageBits.bobKey[i] + " = " + messageBits.bob[i]
+    : "Алиса применяет XOR с битом ключа. Боб повторяет XOR для расшифровки.";
+  // Decode only complete UTF-8 characters across the received byte prefix.
+  const prefix = messageBits.bytes.subarray(0, Math.floor(sent / 8));
+  byId("received").textContent = new TextDecoder("utf-8", {ignoreBOM: true})
+    .decode(prefix, {stream: sent < total}) || "…";
+}
+
+function playBits() {
+  pauseBits();
+  const total = messageBits.alice.length;
+  if (sent === total) showBits(0);
+  bitTimer = setInterval(() => showBits(sent + 1), 180);
+  showBits(sent + 1);
+}
+
+function loadMessage(message, data, animate) {
+  pauseBits();
+  const encoder = new TextEncoder();
+  const bytes = encoder.encode(data.received);
+  messageBits = {
+    alice: Array.from(encoder.encode(message), binaryByte).join(""),
+    key: data.aliceKey, bobKey: data.bobKey,
+    wire: data.ciphertext.split(" ").map(hex => binaryByte(parseInt(hex, 16))).join(""),
+    bob: Array.from(bytes, binaryByte).join(""), bytes
+  };
+  const body = byId("messageTable").tBodies[0];
+  body.replaceChildren();
+  byteRows = [];
+  sent = 0;
+  for (let index = 0; index < bytes.length; index++) {
+    const row = body.insertRow();
+    const start = index * 8;
+    for (const value of [index + 1, messageBits.alice.slice(start, start + 8),
+      messageBits.key.slice(start, start + 8), "········", "········"]) {
+      row.insertCell().textContent = value;
+    }
+    byteRows.push(row);
+  }
+  body.closest(".scroll").scrollTop = 0;
+  if (animate) playBits(); else showBits(messageBits.alice.length);
+}
+
+byId("bitPlay").onclick = () => {
+  if (bitTimer) { pauseBits(); showBits(sent); } else playBits();
+};
+byId("bitStep").onclick = () => {
+  pauseBits();
+  if (sent === messageBits.alice.length) showBits(0);
+  showBits(sent + 1);
+};
+byId("bitEnd").onclick = () => showBits(messageBits.alice.length);
+
+async function transmit(throughForm) {
+  const message = byId("message").value;
+  const error = byId("error");
+  if (!message.trim() || new TextEncoder().encode(message).length > 128) {
+    error.textContent = "Введите сообщение длиной до 128 байт в UTF-8.";
+    error.hidden = false;
+    return;
+  }
+  error.hidden = true;
+  byId("message").disabled = byId("send").disabled = true;
+  try {
+    const response = await fetch("/api/session", {method: "POST",
+      headers: {"Content-Type": "application/json"}, body: JSON.stringify({message})});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Ошибка передачи.");
+    loadPhotons(data.photons);
+    byId("summary").textContent = "Из " + data.photons.length + " фотонов базисы совпали у " +
+      data.matched + ". После проверки " + data.checked + " бит осталось " +
+      data.aliceKey.length + " бит ключа для сообщения в UTF-8.";
+    loadMessage(message, data, throughForm);
+    byId("result").hidden = false;
+  } catch (err) {
+    error.textContent = "Не удалось передать сообщение. " + err.message;
+    error.hidden = false;
+    if (!throughForm) {
+      byId("explanation").textContent = "Не удалось загрузить фотоны.";
+    }
+  } finally {
+    byId("message").disabled = byId("send").disabled = false;
+  }
+}
+
+byId("play").onclick = () => frame ? stop() : play(false);
+byId("step").onclick = () => play(true);
+byId("settings").onsubmit = e => { e.preventDefault(); transmit(true); };
+new ResizeObserver(resize).observe(byId("scene"));
+resize();
+transmit(false);
