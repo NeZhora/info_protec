@@ -6,18 +6,20 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from bb84 import transmit
+from bb84 import CHECK_BITS, transmit
 
 
 WEB = Path(__file__).resolve().parent / "web"
 ASSETS = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
-          "/lab.js": ("lab.js", "text/javascript")}
+          "/lab.js": ("lab.js", "text/javascript"),
+          "/navigation.webp": ("navigation.webp", "image/webp"),
+          "/participants.webp": ("participants.webp", "image/webp")}
 
 
 class LabHandler(BaseHTTPRequestHandler):
     def send_data(self, status, data, media_type):
         self.send_response(status)
-        self.send_header("Content-Type", media_type + "; charset=utf-8")
+        self.send_header("Content-Type", media_type if media_type.startswith("image/") else media_type + "; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -42,7 +44,10 @@ class LabHandler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(size))
             if not isinstance(payload, dict):
                 raise ValueError("Ожидается объект с сообщением.")
-            result = transmit(payload.get("message"))
+            result = transmit(payload.get("message"),
+                              eve_enabled=payload.get("eveEnabled", False),
+                              threshold=payload.get("threshold", 0.0),
+                              check_bits=payload.get("checkBits", CHECK_BITS))
             status = 200
         except (ValueError, UnicodeError) as exc:
             status, result = 400, {"error": str(exc)}

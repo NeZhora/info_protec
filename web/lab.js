@@ -1,7 +1,9 @@
 const byId = id => document.getElementById(id);
 const angles = [[0, 90], [45, 135]];
 const ink = basis => basis ? "var(--blue)" : "var(--green)";
-const duration = 2600;
+let duration = 2600;
+const symbol = basis => basis ? "×" : "+";
+const mistake = p => p.use === "check" && p.bit !== p.reading;
 const hitTime = 0.56;
 const landTime = 0.80;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,11 +30,18 @@ function rotate(element, angle) {
 function resize() {
   const width = byId("scene").getBoundingClientRect().width;
   const compact = width < 500;
+  const scale = Math.min(1, width / 500);
+  const inset = Math.round(98 * (1 - scale));
+  for (const portrait of document.querySelectorAll(".portrait")) {
+    portrait.setAttribute("transform", "translate(0 -57) scale(" + scale + ") translate(0 57)");
+  }
   const left = compact ? 37 : width * 0.10;
   const right = width - (compact ? 58 : width * 0.12);
-  const middle = left + (right - left) * 0.61;
+  const middle = left + (right - left) * (photons[0]?.eveBasis != null ? 0.70 : 0.61);
+  position(byId("eve"), (left + middle) / 2, 108);
   layout = {left, middle, right, y: 108, spread: 52};
-  byId("scene").setAttribute("viewBox", "0 0 " + width + " 216");
+  byId("scene").setAttribute("viewBox", `0 ${-56 + inset} ${width} ${240 - inset}`);
+  byId("scene").style.height = (240 - inset) + "px";
   position(byId("source"), left, 108);
   position(byId("analyzer"), middle, 108);
   byId("incoming").setAttribute("d", "M" + left + " 108H" + middle);
@@ -51,8 +60,9 @@ function draw() {
   const t = elapsed / duration;
   const projected = t >= hitTime;
   const landed = t >= landTime;
-  const basis = projected ? p.detector : p.basis;
-  const angle = angles[basis][projected ? p.reading : p.bit];
+  const intercepted = p.eveBasis !== null && t >= hitTime / 2;
+  const basis = projected ? p.detector : intercepted ? p.eveBasis : p.basis;
+  const angle = angles[basis][projected ? p.reading : intercepted ? p.eveReading : p.bit];
   const portion = projected ? Math.min(1, (t - hitTime) / (landTime - hitTime)) : t / hitTime;
   const endY = y + (p.reading ? spread : -spread);
   let x = projected ? middle + (right - middle) * portion : left + (middle - left) * portion;
@@ -69,14 +79,22 @@ function draw() {
   const port = byId("port" + p.reading);
   port.classList.toggle("hit", landed);
   byId("path" + p.reading).style.stroke = landed ? ink(p.detector) : "";
-  const phase = !projected ? "flight" : landed ? "landed" : "measurement";
+  const phase = landed ? "landed" : projected ? "measurement" : intercepted ? "resend" : "flight";
   if (phase === announced) return;
   announced = phase;
-  let text = "Фотон летит к измерителю.";
-  if (phase === "measurement") text = "Боб измеряет поляризацию.";
-  if (landed) text = p.basis === p.detector
-    ? "Базисы совпали. Боб получил бит " + p.reading + "."
-    : "Базисы разные. Случайный результат — " + p.reading + ".";
+  let text = p.eveBasis === null ? "Фотон летит к Бобу." : "Ева перехватывает фотон Алисы.";
+  if (phase === "resend") {
+    text = "Ева измерила бит " + p.eveReading + " и отправляет новый фотон в базисе " + symbol(p.eveBasis) + ".";
+  }
+  if (phase === "measurement") {
+    text = basis === (p.eveBasis ?? p.basis) ? "Боб измеряет в базисе подготовки." : "Боб измеряет в другом базисе. Результат случаен.";
+  }
+  if (landed) {
+    const reason = p.use === "drop" ? "Базисы Алисы и Боба различаются. Бит отброшен."
+      : p.use === "key" ? "Базисы совпали. Кандидат в ключ."
+      : mistake(p) ? "Ошибка проверки! Алиса отправила " + p.bit + "." : "Проверочные биты совпали.";
+    text = "Боб получил " + p.reading + ". " + reason;
+  }
   byId("explanation").textContent = text;
 }
 
@@ -87,6 +105,11 @@ function selectPhoton(index) {
   elapsed = 0;
   announced = "";
   const p = photons[current];
+  if (p.eveBasis !== null) {
+    byId("eveCaption").textContent = symbol(p.eveBasis) + " · бит " + p.eveReading;
+    byId("eve").style.color = ink(p.eveBasis);
+    rotate(byId("eveAxes"), p.eveBasis * 45);
+  }
   const sent = angles[p.basis][p.bit];
   byId("number").textContent = "Фотон " + (current + 1) + " из " + photons.length;
   byId("sentAngle").textContent = sent + "° · бит " + p.bit;
@@ -135,12 +158,12 @@ function play(oneOnly) {
 }
 
 function buildBasisTable() {
-  const groupSize = narrow.matches ? 8 : 16;
+  const groupSize = narrow.matches ? 6 : 9;
   const groups = document.createDocumentFragment();
   basisColumns = [];
   for (let start = 0; start < photons.length; start += groupSize) {
     const group = document.createElement("tbody");
-    const rows = ["Фотон", "Алиса", "Боб"].map(label => {
+    const rows = ["Фотон", "Алиса", "Ева", "Боб", "Совпали?", "Отбор"].map(label => {
       const row = group.insertRow();
       const heading = document.createElement("th");
       heading.scope = "row";
@@ -156,10 +179,14 @@ function buildBasisTable() {
       button.tabIndex = i === current ? 0 : -1;
       button.setAttribute("aria-label", "Измерить фотон " + (i + 1));
       cells[0].append(button);
-      [photons[i].basis, photons[i].detector].forEach((basis, j) => {
-        cells[j + 1].textContent = basis ? "×" : "+";
-        cells[j + 1].style.color = ink(basis);
+      const p = photons[i];
+      [[p.basis, p.bit], [p.eveBasis, p.eveReading], [p.detector, p.reading]].forEach(([basis, bit], j) => {
+        cells[j + 1].textContent = basis === null ? "—" : symbol(basis) + " " + bit;
+        if (basis !== null) cells[j + 1].style.color = ink(basis);
       });
+      cells[4].textContent = p.basis === p.detector ? "да" : "нет";
+      cells[5].textContent = mistake(p) ? "!" : {drop: "—", key: "К", check: "П"}[p.use];
+      cells[5].className = mistake(p) ? "mistake" : p.use;
       if (i === current) cells.forEach(cell => cell.classList.add("chosen"));
       basisColumns.push(cells);
     }
@@ -193,10 +220,20 @@ narrow.addEventListener("change", buildBasisTable);
 function loadPhotons(fullSequence) {
   stop();
   photons = fullSequence;
+  byId("lastPhoton").textContent = photons.length;
+  byId("photonIndex").max = photons.length;
+  byId("photonIndex").value = "";
+  byId("searchButton").disabled = false;
+  const eve = photons[0].eveBasis !== null;
+  duration = eve ? 4200 : 2600;
+  byId("eve").setAttribute("visibility", eve ? "visible" : "hidden");
+  byId("sceneTitle").textContent = eve ? "Передача через Еву" : "Передача от Алисы к Бобу";
+  byId("findError").hidden = !photons.some(mistake);
   current = 0;
   buildBasisTable();
   byId("basisScroll").scrollTop = 0;
   selectPhoton(0);
+  resize();
   byId("play").disabled = byId("step").disabled = false;
   if (!reducedMotion.matches) play(false);
 }
@@ -293,6 +330,52 @@ byId("bitStep").onclick = () => {
 };
 byId("bitEnd").onclick = () => showBits(messageBits.alice.length);
 
+byId("findError").onclick = () => {
+  let index = photons.findIndex((p, i) => i > current && mistake(p));
+  if (index < 0) index = photons.findIndex(mistake);
+  replayPhoton(index);
+  basisColumns[index][0].scrollIntoView({block: "nearest", inline: "nearest"});
+};
+
+function showReport(data) {
+  const messages = {
+    ok: "Проверка пройдена. Ключи совпали.",
+    interference_detected: "Возможно вмешательство. Ключ аннулирован.",
+    insufficient_data: "Недостаточно данных. Выберите хотя бы один проверочный бит.",
+    key_mismatch: "Проверка пройдена. Симулятор сравнил полные ключи и обнаружил расхождение. Передача остановлена."
+  };
+  const percent = value => value === null ? "—" : value.toLocaleString("ru", {
+    style: "percent", maximumFractionDigits: 4
+  });
+  const decision = byId("decision");
+  decision.classList.toggle("warning", data.aborted);
+  decision.textContent = (data.eveEnabled ? "С Евой" : "Без Евы") + " · " + messages[data.status];
+  const metrics = [["Фотонов", data.photons.length], ["Совпадений", data.matched],
+    ["Проверено", data.checked], ["Ошибок", data.errors], ["QBER", percent(data.qber)],
+    ["Порог", percent(data.threshold)], ["Ключ, бит", data.keyLength]];
+  byId("stats").replaceChildren(...metrics.map(([label, value]) => {
+    const group = document.createElement("div");
+    const name = document.createElement("dt");
+    const number = document.createElement("dd");
+    name.textContent = label;
+    number.textContent = value;
+    group.append(name, number);
+    return group;
+  }));
+  byId("report").hidden = false;
+}
+
+function clearTransfer() {
+  pauseBits();
+  byId("transfer").hidden = true;
+  messageBits = null;
+  byteRows = [];
+  byId("messageTable").tBodies[0].replaceChildren();
+  for (const id of ["aliceBit", "wireBit", "bobBit", "equation", "received", "bitCount"]) {
+    byId(id).textContent = "";
+  }
+}
+
 async function transmit(throughForm) {
   const message = byId("message").value;
   const error = byId("error");
@@ -302,18 +385,21 @@ async function transmit(throughForm) {
     return;
   }
   error.hidden = true;
-  byId("message").disabled = byId("send").disabled = true;
+  const payload = {message, eveEnabled: byId("eveEnabled").checked,
+    threshold: byId("threshold").valueAsNumber / 100, checkBits: byId("checkBits").valueAsNumber};
+  for (const input of byId("settings").elements) input.disabled = true;
+  clearTransfer();
   try {
     const response = await fetch("/api/session", {method: "POST",
-      headers: {"Content-Type": "application/json"}, body: JSON.stringify({message})});
+      headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Ошибка передачи.");
     loadPhotons(data.photons);
-    byId("summary").textContent = "Из " + data.photons.length + " фотонов базисы совпали у " +
-      data.matched + ". После проверки " + data.checked + " бит осталось " +
-      data.aliceKey.length + " бит ключа для сообщения в UTF-8.";
-    loadMessage(message, data, throughForm);
-    byId("result").hidden = false;
+    showReport(data);
+    if (!data.aborted) {
+      loadMessage(message, data, throughForm && !reducedMotion.matches);
+      byId("transfer").hidden = false;
+    }
   } catch (err) {
     error.textContent = "Не удалось передать сообщение. " + err.message;
     error.hidden = false;
@@ -321,7 +407,7 @@ async function transmit(throughForm) {
       byId("explanation").textContent = "Не удалось загрузить фотоны.";
     }
   } finally {
-    byId("message").disabled = byId("send").disabled = false;
+    for (const input of byId("settings").elements) input.disabled = false;
   }
 }
 
@@ -331,3 +417,33 @@ byId("settings").onsubmit = e => { e.preventDefault(); transmit(true); };
 new ResizeObserver(resize).observe(byId("scene"));
 resize();
 transmit(false);
+
+for (const link of document.querySelectorAll('a[href="#help"]')) {
+  link.addEventListener("click", () => { byId("help").open = true; });
+}
+
+for (const preset of document.querySelectorAll(".presets button")) {
+  preset.onclick = () => {
+    if (byId("send").disabled) return;
+    byId(preset.dataset.eve === "on" ? "eveEnabled" : "directMode").checked = true;
+    byId("settings").requestSubmit();
+  };
+}
+
+byId("jump").onchange = event => {
+  const section = event.target.value;
+  if (!section) return;
+  if (section === "help") byId("help").open = true;
+  location.hash = section;
+  event.target.selectedIndex = 0;
+};
+
+byId("search").onsubmit = event => {
+  event.preventDefault();
+  const index = byId("photonIndex").valueAsNumber - 1;
+  replayPhoton(index);
+  const scroll = byId("basisScroll");
+  const cell = basisColumns[index][0];
+  scroll.scrollTop += cell.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 1;
+  byId("channel").scrollIntoView({block: "nearest"});
+};
