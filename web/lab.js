@@ -407,3 +407,7 @@ byId("settings").onsubmit = e => { e.preventDefault(); transmit(true); };
 new ResizeObserver(resize).observe(byId("scene"));
 resize();
 transmit(false);
+
+document.querySelector('a[href="#help"]').addEventListener("click", () => {
+  byId("help").open = true;
+});

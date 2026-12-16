@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7f4">
+  <meta name="theme-color" content="#164995">
   <title>Поляризация фотонов · BB84</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
@@ -11,9 +11,41 @@
 </head>
 <body>
 <main>
-  <header><span class="protocol">BB84</span><h1>Поляризация фотонов</h1></header>
-  <p class="intro">Сравните распределение ключа в идеальном канале и при перехвате каждого фотона.</p>
+  <header>
+    <svg class="computer" aria-hidden="true" viewBox="0 0 42 38" shape-rendering="crispEdges">
+      <path fill="#102663" d="M4 0H35V3H37V25H33V28H38V33H42V38H0V33H2V28H8V25H4Z"/>
+      <path fill="#9197a5" d="M5 1H34V4H36V24H5ZM9 24H32V30H9Z"/>
+      <path fill="#fffde9" d="M5 1H34V22H5Z"/>
+      <path fill="#d2d3cc" d="M6 2H33V22H6Z"/>
+      <path fill="#47526c" d="M8 4H31V20H8Z"/>
+      <path fill="#083478" d="M9 5H30V19H9Z"/>
+      <path fill="#209df6" d="M10 6H29V17H10Z"/>
+      <path fill="#a2edff" d="M11 7H20V8H16V9H14V10H11Z"/>
+      <path fill="#66ae24" d="M10 13H18V14H23V15H29V18H10Z"/>
+      <path fill="#aff327" d="M10 12H17V13H21V14H10ZM29 21H32V22H29Z"/>
+      <path fill="#fffde9" d="M3 27H36V32H3ZM1 34H29V37H1ZM34 34H40V37H34Z"/>
+      <path fill="#c4c6bf" d="M4 28H36V32H4ZM2 35H29V37H2Z"/>
+      <path stroke="#555970" d="M19 30H32M3 35H26" stroke-dasharray="14 1 1 1"/>
+      <path fill="#33a143" d="M6 29H8V31H6Z"/>
+    </svg>
+    <div><h1>Photon <em>Lab</em> <span>BB84</span></h1>
+    <p>Виртуальная лаборатория квантовой криптографии</p></div>
+    <svg class="atom" aria-hidden="true" viewBox="0 0 300 94">
+      <defs>
+        <radialGradient id="orb" cx=".32" cy=".25" r=".75">
+          <stop stop-color="white"/><stop offset=".4" stop-color="#ffe960"/><stop offset="1" stop-color="#f98503"/>
+        </radialGradient>
+      </defs>
+      <g fill="none" stroke="#aff4ff" stroke-width="1.5" transform="translate(207 47) rotate(-17)">
+        <ellipse rx="79" ry="17"/><ellipse rx="56" ry="17" transform="rotate(65)"/>
+        <ellipse rx="56" ry="17" transform="rotate(-40)"/>
+        <g fill="url(#orb)" stroke="none"><circle r="12"/><circle cx="-79" r="5"/><circle cx="42" cy="-36" r="5"/><circle cx="20" cy="50" r="4"/></g>
+      </g>
+    </svg>
+  </header>
+  <nav><a href="#settings">Настройки</a><a href="#channel">Канал</a><a href="#journal">Журнал</a><a href="#help">Справка</a></nav>
   <section class="board setup">
+    <h2>Параметры эксперимента</h2>
     <form id="settings">
       <label>Сообщение Алисы<input id="message" value="Привет, Боб!" maxlength="128" required></label>
       <label>Проверить битов<input id="checkBits" type="number" min="0" max="1024" value="16" required></label>
@@ -28,7 +60,8 @@
     </div>
   </section>
 
-  <section class="board" aria-label="Передача фотонов">
+  <section class="board" id="channel">
+    <h2>Поляризация фотонов</h2>
     <div class="legend">
       <span><i class="dot direct"></i>Прямой базис (+) <b>↔ ↕</b></span>
       <span><i class="dot diagonal"></i>Диагональный (×) <b>⤢ ⤡</b></span>
@@ -73,14 +106,14 @@
       <div class="controls"><button id="play" class="primary" disabled>Пуск</button><button id="step" disabled>Один фотон</button></div>
       <button id="findError" hidden>Показать ошибку</button>
     </footer>
-    <div class="sequence">
+    <div class="sequence" id="journal">
       <h2>Журнал фотонов</h2>
       <p class="hint">Выберите номер фотона для повтора. В ячейках указаны базис и бит. Строка «Совпали?» сравнивает базисы Алисы и Боба. Участники раскрывают базисы и только проверочные биты. Полный журнал и действия Евы видны студенту.</p>
       <div id="basisScroll" class="scroll" tabindex="0" role="region" aria-label="Полные последовательности базисов">
         <table id="basisTable" aria-label="Базисы Алисы и Боба по номеру фотона"></table>
       </div>
       <p class="hint">— отброшен · К кандидат в ключ · П проверка · ! ошибка проверки</p>
-      <details><summary>Почему ожидается 25% ошибок?</summary>
+      <details id="help"><summary>Почему ожидается 25% ошибок?</summary>
         <p>При совпавших базисах Алисы и Боба Ева выбирает другой базис в половине случаев. Тогда Боб получает случайный бит и ошибается с вероятностью ½. При полном перехвате ожидаемая доля ошибок равна ½ × ½ = 25%.</p>
         <p>QBER равен числу ошибок, делённому на число проверенных битов. Маленькая выборка может пропустить перехват. Сравните несколько запусков с 4, 16 и 128 проверочными битами.</p>
       </details>
@@ -110,6 +143,7 @@
       <p class="decoded"><strong>Боб получил</strong> <span id="received"></span></p>
     </div>
   </section>
+  <div class="statusbar"><span>Photon Lab &nbsp; | &nbsp; BB84</span><span>Учебная симуляция</span></div>
 </main>
 </body>
 </html>
