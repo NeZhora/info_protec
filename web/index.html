@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ff9900">
-  <title>Поляризация фотонов · BB84</title>
+  <meta name="theme-color" content="#000000">
+  <title>Photon Lab · BB84</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
   <script src="/lab.js" defer></script>
@@ -12,48 +12,41 @@
 <body>
 <main>
   <header id="top">
-    <h1 class="brand">
-      <svg viewBox="0 0 100 80" aria-hidden="true">
-        <defs>
-          <radialGradient id="ball" cx=".28" cy=".2" r=".8">
-            <stop stop-color="#f6ffff"/><stop offset=".35" stop-color="#ccccff"/><stop offset=".73" stop-color="#6633cc"/><stop offset="1" stop-color="#330099"/>
-          </radialGradient>
-        </defs>
-        <ellipse cx="46" cy="40" rx="46" ry="12" transform="rotate(-32 46 40)" stroke="#ff9900" stroke-width="5" fill="none"/>
-        <circle cx="46" cy="40" r="32" fill="url(#ball)"/>
-        <g transform="rotate(22 46 40)" stroke="white" opacity=".53" fill="none">
-          <ellipse cx="46" cy="40" rx="15" ry="32"/><ellipse cx="46" cy="40" rx="32" ry="11"/>
-          <path d="M46 8v64M14 40h64M20 22Q46 35 72 22M20 58Q46 45 72 58"/>
-        </g>
-        <path d="M7 64C7 82 90 26 85 16" fill="none" stroke="#ff9900" stroke-width="5"/>
-        <circle cx="77" cy="30" r="6" fill="#ffcc00" stroke="#cc0000"/>
-      </svg>
-      <span>photon<i>lab</i><small>Квантовая криптография</small></span>
-    </h1>
-    <div class="banner">
-      <svg aria-hidden="true" viewBox="0 0 468 72" preserveAspectRatio="none">
-        <defs>
-          <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12V0H12" fill="none" stroke="#ccccff" opacity=".36"/></pattern>
-          <path id="wave" d="M0 36Q20 -18 40 36T80 36T120 36T160 36T200 36T240 36T280 36T320 36T360 36T400 36T440 36T480 36"/>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#grid)"/>
-        <g fill="none" stroke="#ccccff"><use href="#wave"/><use href="#wave" x="-6" opacity=".7"/><use href="#wave" x="-12" opacity=".4"/></g>
-        <g fill="#fff" opacity=".55" font-family="monospace" font-size="10"><text x="7" y="12">01011001 10100110 11010110</text><text x="295" y="66">11000001 10010111 00110100</text></g>
-      </svg>
-      <strong>BB<span>84</span></strong><b>Распределение<br>квантового ключа</b>
+    <div class="brand">PHOTON<em>LAB</em><small>лаборатория квантовой криптографии</small></div>
+    <div class="shortcuts">
+      <select aria-label="Перейти к разделу" id="jump">
+        <option value="">Выберите раздел</option>
+        <option value="settings">Настройки</option>
+        <option value="channel">Квантовый канал</option>
+        <option value="report">Итоги опыта</option>
+        <option value="journal">Журнал фотонов</option>
+        <option value="help">Объяснение QBER</option>
+      </select>
+      <div class="presets">быстрый запуск
+        <button data-eve="off">без Евы</button> или <button data-eve="on">с Евой</button>
+      </div>
     </div>
   </header>
   <nav>
-    <a href="#settings"><span>⚙</span>Настройки</a>
-    <a href="#channel"><span>↔</span>Канал</a>
-    <a href="#journal"><span>▤</span>Журнал</a>
-    <a href="#report"><span>▥</span>Итоги</a>
-    <a href="#help"><span>?</span>Справка</a>
+    <a href="#top">главная</a><a href="#settings">настройки</a><a href="#channel">канал</a>
+    <a href="#report">итоги</a><a href="#journal">журнал</a><a href="#help">справка</a>
   </nav>
-  <div class="strip"><b>Лабораторная работа</b> &nbsp;›&nbsp; Протокол BB84</div>
-  <div class="columns">
-  <section class="board setup">
-    <h2>Параметры опыта</h2>
+
+  <section class="intro">
+    <div class="cover">
+      <svg viewBox="0 0 730 260" aria-hidden="true">
+        <path d="M0 104H238V114H402M57 37H497V54H182M211 23V244M286 76H442V79M442 112V119H508" fill="none" stroke="black"/>
+        <path d="M497 37V54H182" stroke="black" stroke-width="3" fill="none"/>
+        <path d="M95 0V95" stroke="#ddd" stroke-width="6" stroke-dasharray="6 7"/>
+        <path fill="#ddd" d="M29 43h6v6h-6zM36 63h10v10H36zM51 83h15v15H51z"/>
+        <image href="/leap.webp" x="14" y="68" width="202" height="202" opacity=".1"/>
+        <circle cx="144" cy="135" r="115" fill="none" stroke="#111"/>
+        <image href="/leap.webp" x="51" y="50" width="198" height="198"/>
+      </svg>
+      <h1>Распределение ключа по протоколу <strong>BB84</strong></h1>
+    </div>
+    <div class="setup">
+      <h2>параметры опыта</h2>
     <form id="settings">
       <label>Сообщение Алисы<input id="message" value="Привет, Боб!" maxlength="128" required></label>
       <label>Проверить битов<input id="checkBits" type="number" min="0" max="1024" value="16" required></label>
@@ -62,37 +55,16 @@
       <button id="send" class="primary">Запустить</button>
     </form>
     <p id="error" role="alert" hidden></p>
-    <h3>Быстрый запуск</h3>
-    <div class="presets">
-      <button data-eve="off">Без перехвата</button>
-      <button data-eve="on">С перехватом Евы</button>
     </div>
-    <a class="sticker" href="#journal">
-      <svg viewBox="0 0 66 54" aria-hidden="true">
-        <g transform="rotate(-13 33 27)" stroke="#330099" stroke-width="2">
-          <rect x="7" y="12" width="50" height="32" fill="#ccccff" stroke="white" stroke-width="8"/>
-          <path fill="#fff" d="M7 12H57V44H7Z"/>
-          <path fill="#ccf" d="M7 44L32 23L57 44Z"/>
-          <path fill="#eee" d="M7 12L32 33L57 12Z"/>
-        </g>
-        <path fill="#f90" stroke="#309" d="M48 4L51 11L60 9L55 16L61 22L52 21L49 29L46 21L37 22L43 16L38 9L46 11Z"/>
-      </svg>
-      <span>Журнал<br>фотонов »</span>
-    </a>
   </section>
+  <div class="columns">
   <aside>
     <div id="report" hidden>
       <h2>Итоги опыта</h2>
       <div id="decision" role="status"></div>
       <dl id="stats"></dl>
     </div>
-    <a class="sticker" href="#help">
-      <svg viewBox="0 0 66 54" aria-hidden="true">
-        <path fill="#fff" stroke="#309" stroke-width="2" d="M10 37L3 36L9 29L3 22L12 20L10 11L20 13L23 4L31 10L39 3L43 12L55 9L53 18L63 21L57 28L63 36L51 36L51 44L40 41L22 51L25 42L12 45Z"/>
-        <text transform="rotate(-9 32 30)" x="32" y="35" text-anchor="middle" fill="#c00" font-size="18" font-weight="bold">25%</text>
-      </svg>
-      <span>Почему<br>столько? »</span>
-    </a>
+    <a class="learn" href="#help">Почему ожидается 25% ошибок?</a>
   </aside>
 
 
@@ -113,13 +85,13 @@
       </g>
       <g id="source" text-anchor="middle">
         <g class="portrait" aria-hidden="true">
-          <circle cy="-105" r="44" fill="#ccccff"/>
+          <circle cy="-105" r="44" fill="#ccc"/>
           <svg x="-49" y="-155" width="98" height="98" viewBox="0.03 0.015 0.94 0.94" overflow="hidden">
             <image href="/participants.webp" width="3" height="1"/>
           </svg>
         </g>
         <g transform="rotate(-4 0 -54)">
-          <rect x="-32" y="-66" width="64" height="22" fill="#330099"/>
+          <rect x="-32" y="-66" width="64" height="22" fill="#000"/>
           <text y="-50" class="who">Алиса</text>
         </g>
         <circle r="25" class="instrument"/>
@@ -128,28 +100,28 @@
       </g>
       <g id="eve" visibility="hidden" text-anchor="middle">
         <g class="portrait" aria-hidden="true">
-          <circle cy="-105" r="44" fill="#ffcc00"/>
+          <circle cy="-105" r="44" fill="#ffcc66"/>
           <svg x="-49" y="-155" width="98" height="98" viewBox="1.03 0.015 0.94 0.94" overflow="hidden">
             <image href="/participants.webp" width="3" height="1"/>
           </svg>
         </g>
         <g transform="rotate(4 0 -54)">
-          <rect x="-32" y="-66" width="64" height="22" fill="#cc0000"/>
+          <rect x="-32" y="-66" width="64" height="22" fill="#000"/>
           <text y="-50" class="who">Ева</text>
         </g>
-        <rect x="-23" y="-23" width="46" height="46" rx="14" fill="#fff4c0" stroke="#ff9900"/>
+        <rect x="-23" y="-23" width="46" height="46" rx="14" fill="#fff4c0" stroke="#000000"/>
         <path id="eveAxes" class="needle" d="M-13 0H13 M0 -13V13"/>
         <text y="49" id="eveCaption" class="caption"></text>
       </g>
       <g id="analyzer" text-anchor="middle">
         <g class="portrait" aria-hidden="true">
-          <circle cy="-105" r="44" fill="#92e9dd"/>
+          <circle cy="-105" r="44" fill="#cccc99"/>
           <svg x="-49" y="-155" width="98" height="98" viewBox="2.03 0.015 0.94 0.94" overflow="hidden">
             <image href="/participants.webp" width="3" height="1"/>
           </svg>
         </g>
         <g transform="rotate(-3 0 -54)">
-          <rect x="-32" y="-66" width="64" height="22" fill="#330099"/>
+          <rect x="-32" y="-66" width="64" height="22" fill="#000"/>
           <text y="-50" class="who">Боб</text>
         </g>
         <rect x="-24" y="-24" width="48" height="48" rx="8" class="instrument"/>

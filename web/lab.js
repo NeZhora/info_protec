@@ -425,3 +425,11 @@ for (const preset of document.querySelectorAll(".presets button")) {
     byId("settings").requestSubmit();
   };
 }
+
+byId("jump").onchange = event => {
+  const section = event.target.value;
+  if (!section) return;
+  if (section === "help") byId("help").open = true;
+  location.hash = section;
+  event.target.selectedIndex = 0;
+};
