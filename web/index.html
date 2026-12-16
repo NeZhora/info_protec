@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
-  <title>Photon Lab · BB84</title>
+  <meta name="theme-color" content="#000080">
+  <title>Photon Lab · Путешествие фотона BB84</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
   <script src="/lab.js" defer></script>
@@ -12,62 +12,105 @@
 <body>
 <main>
   <header id="top">
-    <div class="brand">PHOTON<em>LAB</em><small>лаборатория квантовой криптографии</small></div>
-    <div class="shortcuts">
-      <select aria-label="Перейти к разделу" id="jump">
-        <option value="">Выберите раздел</option>
-        <option value="settings">Настройки</option>
-        <option value="channel">Квантовый канал</option>
-        <option value="report">Итоги опыта</option>
-        <option value="journal">Журнал фотонов</option>
-        <option value="help">Объяснение QBER</option>
-      </select>
-      <div class="presets">быстрый запуск
-        <button data-eve="off">без Евы</button> или <button data-eve="on">с Евой</button>
-      </div>
+    <a class="brand" href="#top" aria-label="Photon Lab">
+      <svg viewBox="0 0 174 69" aria-hidden="true">
+        <defs>
+          <linearGradient id="spectrum">
+            <stop stop-color="#1af"/><stop offset=".25" stop-color="#00baba"/>
+            <stop offset=".48" stop-color="#88d100"/><stop offset=".68" stop-color="#f90"/>
+            <stop offset="1" stop-color="#ff00ad"/>
+          </linearGradient>
+        </defs>
+        <rect x="59" y="4" width="56" height="26"/>
+        <path d="M44 29L59 27L63 21L66 23L70 17L76 19L80 12L84 22L88 2L92 19L95 15L99 24L105 21L109 24L128 12" fill="none" stroke="url(#spectrum)" stroke-width="2.4"/>
+        <path d="M122 12L132 9L127 18L127 13Z" fill="#ff00ad"/>
+        <text x="10" y="53" font-size="27" font-weight="900" textLength="149" lengthAdjust="spacingAndGlyphs">PhotonLab</text>
+        <text x="159" y="43" font-size="8">™</text>
+        <text x="12" y="66" textLength="149" lengthAdjust="spacing" font-size="10">Протокол BB84</text>
+      </svg>
+    </a>
+    <div class="welcome"><h1>Добро пожаловать в Photon Lab!</h1>
+      <a href="#channel">Путешествие фотона от Алисы к Бобу</a><br>
+      <small>Первый раз здесь? <a href="#instructions">Как провести опыт</a></small>
     </div>
+    <a class="ad" href="#help"><b>Полный перехват</b><strong>QBER</strong><em>25%</em>Откуда<br>ошибки?</a>
   </header>
-  <nav>
-    <a href="#top">главная</a><a href="#settings">настройки</a><a href="#channel">канал</a>
-    <a href="#report">итоги</a><a href="#journal">журнал</a><a href="#help">справка</a>
+  <div class="shortcuts">
+    <a href="#settings">Мой опыт</a> | <a href="#help">Справка</a>
+    <select aria-label="Быстрый переход" id="jump">
+      <option value="">Быстрый переход</option>
+      <option value="settings">Настройки</option>
+      <option value="channel">Квантовый канал</option>
+      <option value="report">Итоги опыта</option>
+      <option value="journal">Журнал фотонов</option>
+      <option value="help">Объяснение QBER</option>
+    </select>
+  </div>
+  <nav aria-label="Разделы лаборатории">
+    <a href="#settings">Старт</a><a href="#presets">Режимы</a><a href="#people">Участники</a>
+    <a href="#channel">Путь фотона</a><a href="#journal">Журнал</a><a href="#report">Итоги</a>
   </nav>
 
-  <section class="intro">
-    <div class="cover">
-      <svg viewBox="0 0 730 260" aria-hidden="true">
-        <path d="M0 104H238V114H402M57 37H497V54H182M211 23V244M286 76H442V79M442 112V119H508" fill="none" stroke="black"/>
-        <path d="M497 37V54H182" stroke="black" stroke-width="3" fill="none"/>
-        <path d="M95 0V95" stroke="#ddd" stroke-width="6" stroke-dasharray="6 7"/>
-        <path fill="#ddd" d="M29 43h6v6h-6zM36 63h10v10H36zM51 83h15v15H51z"/>
-        <image href="/leap.webp" x="14" y="68" width="202" height="202" opacity=".1"/>
-        <circle cx="144" cy="135" r="115" fill="none" stroke="#111"/>
-        <image href="/leap.webp" x="51" y="50" width="198" height="198"/>
-      </svg>
-      <h1>Распределение ключа по протоколу <strong>BB84</strong></h1>
-    </div>
-    <div class="setup">
-      <h2>параметры опыта</h2>
-    <form id="settings">
-      <label>Сообщение Алисы<input id="message" value="Привет, Боб!" maxlength="128" required></label>
-      <label>Проверить битов<input id="checkBits" type="number" min="0" max="1024" value="16" required></label>
-      <label>Порог, %<input id="threshold" type="number" min="0" max="100" step="0.01" value="0" required></label>
-      <label class="toggle"><input id="eveEnabled" type="checkbox">Перехват Евы</label>
-      <button id="send" class="primary">Запустить</button>
-    </form>
-    <p id="error" role="alert" hidden></p>
-    </div>
-  </section>
   <div class="columns">
-  <aside>
-    <div id="report" hidden>
-      <h2>Итоги опыта</h2>
-      <div id="decision" role="status"></div>
-      <dl id="stats"></dl>
-    </div>
-    <a class="learn" href="#help">Почему ожидается 25% ошибок?</a>
-  </aside>
-
-
+    <aside>
+      <h2>Поиск фотона</h2>
+      <form id="search">
+        <label for="photonIndex">Введите номер фотона <br>от 1 до <span id="lastPhoton">…</span> для повтора:</label>
+        <div><input id="photonIndex" type="number" min="1" required><button disabled id="searchButton">Найти</button></div>
+      </form>
+      <h2 id="presets">Инструменты</h2>
+      <div class="presets">
+        <button data-eve="off">Опыт без Евы</button>
+        <button data-eve="on">Перехват Евой</button>
+      </div>
+      <h2>Помощь студенту</h2>
+      <a href="#instructions">Ход работы</a>
+      <a href="#journal">Чтение журнала</a>
+      <a href="#help">Расчёт QBER</a>
+      <h2 id="people">Участники</h2>
+      <div class="people">
+        <a href="#channel"><i></i><span>Алиса<small>Отправитель</small></span></a>
+        <a href="#channel"><i></i><span>Боб<small>Получатель</small></span></a>
+        <a href="#settings"><i></i><span>Ева<small>Перехватчик</small></span></a>
+      </div>
+      <h2 id="instructions">Ход работы</h2>
+      <p class="tip"><b>Шаг 1.</b> Отправьте сообщение без Евы. Запишите число совпавших базисов.</p>
+      <p><b>Шаг 2.</b> Включите перехват и сравните долю ошибок.</p>
+      <p><b>Шаг 3.</b> Повторите опыт с 4, 16 и 128 проверочными битами.</p>
+      <h2>Обозначения</h2>
+      <p><b>+</b> Прямой базис<br><b>×</b> Диагональный базис</p>
+      <p><b>К</b> Кандидат в ключ<br><b>П</b> Проверочный бит<br><b>!</b> Ошибка проверки<br><b>—</b> Бит отброшен</p>
+      <h2>О лаборатории</h2>
+      <p>Учебная модель идеального канала. Студент видит все измерения. Используйте вымышленные сообщения.</p>
+    </aside>
+    <div class="workspace">
+      <div class="experiment">
+        <section class="setup">
+          <h2>Распределение ключа</h2>
+          <form id="settings">
+            <b>Выберите режим передачи:</b>
+            <div class="modes">
+              <label><input id="directMode" type="radio" name="mode" checked>Без Евы</label>
+              <label><input id="eveEnabled" type="radio" name="mode">Перехват Евы</label>
+            </div>
+            <label>Сообщение Алисы:<input id="message" value="Привет, Боб!" maxlength="128" required></label>
+            <div class="parameters">
+              <label>Проверить битов:<input id="checkBits" type="number" min="0" max="1024" value="16" required></label>
+              <label>Порог, %:<input id="threshold" type="number" min="0" max="100" step="0.01" value="0" required></label>
+              <button id="send">Пуск!</button>
+            </div>
+          </form>
+          <p id="error" role="alert" hidden></p>
+        </section>
+        <section id="report" hidden>
+          <h2>Итоги опыта <a href="#journal">› Журнал</a></h2>
+          <dl id="stats"></dl>
+        </section>
+      </div>
+      <section class="decision">
+        <h2>Проверка ключа <a href="#help">› Справка</a></h2>
+        <div id="decision" role="status"></div>
+      </section>
   <section class="board" id="channel">
     <h2>Поляризация фотонов</h2>
     <div class="legend">
@@ -85,13 +128,13 @@
       </g>
       <g id="source" text-anchor="middle">
         <g class="portrait" aria-hidden="true">
-          <circle cy="-105" r="44" fill="#ccc"/>
+          <circle cy="-105" r="44" fill="#ccddff"/>
           <svg x="-49" y="-155" width="98" height="98" viewBox="0.03 0.015 0.94 0.94" overflow="hidden">
             <image href="/participants.webp" width="3" height="1"/>
           </svg>
         </g>
         <g transform="rotate(-4 0 -54)">
-          <rect x="-32" y="-66" width="64" height="22" fill="#000"/>
+          <rect x="-32" y="-66" width="64" height="22" fill="#000080"/>
           <text y="-50" class="who">Алиса</text>
         </g>
         <circle r="25" class="instrument"/>
@@ -106,22 +149,22 @@
           </svg>
         </g>
         <g transform="rotate(4 0 -54)">
-          <rect x="-32" y="-66" width="64" height="22" fill="#000"/>
+          <rect x="-32" y="-66" width="64" height="22" fill="#000080"/>
           <text y="-50" class="who">Ева</text>
         </g>
-        <rect x="-23" y="-23" width="46" height="46" rx="14" fill="#fff4c0" stroke="#000000"/>
+        <rect x="-23" y="-23" width="46" height="46" rx="14" fill="#fff4c0" stroke="#000080"/>
         <path id="eveAxes" class="needle" d="M-13 0H13 M0 -13V13"/>
         <text y="49" id="eveCaption" class="caption"></text>
       </g>
       <g id="analyzer" text-anchor="middle">
         <g class="portrait" aria-hidden="true">
-          <circle cy="-105" r="44" fill="#cccc99"/>
+          <circle cy="-105" r="44" fill="#b1ecea"/>
           <svg x="-49" y="-155" width="98" height="98" viewBox="2.03 0.015 0.94 0.94" overflow="hidden">
             <image href="/participants.webp" width="3" height="1"/>
           </svg>
         </g>
         <g transform="rotate(-3 0 -54)">
-          <rect x="-32" y="-66" width="64" height="22" fill="#000"/>
+          <rect x="-32" y="-66" width="64" height="22" fill="#000080"/>
           <text y="-50" class="who">Боб</text>
         </g>
         <rect x="-24" y="-24" width="48" height="48" rx="8" class="instrument"/>
@@ -142,7 +185,6 @@
       <button id="findError" hidden>Показать ошибку</button>
     </footer>
   </section>
-  </div>
   <section class="sequence" id="journal">
       <h2>Журнал фотонов</h2>
       <p class="hint">Выберите номер фотона для повтора. В ячейках указаны базис и бит. Строка «Совпали?» сравнивает базисы Алисы и Боба. Участники раскрывают базисы и только проверочные биты. Полный журнал и действия Евы видны студенту.</p>
@@ -179,6 +221,8 @@
       <p class="decoded"><strong>Боб получил</strong> <span id="received"></span></p>
     </div>
   </section>
+  </div>
+  </div>
   <div class="statusbar"><span>Photon Lab &nbsp; | &nbsp; BB84</span><a href="#top">Наверх ↑</a></div>
 </main>
 </body>

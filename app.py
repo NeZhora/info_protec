@@ -12,7 +12,7 @@ from bb84 import CHECK_BITS, transmit
 WEB = Path(__file__).resolve().parent / "web"
 ASSETS = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
           "/lab.js": ("lab.js", "text/javascript"),
-          "/leap.webp": ("leap.webp", "image/webp"),
+          "/ushp_buttonbar.gif": ("ushp_buttonbar.gif", "image/gif"),
           "/participants.webp": ("participants.webp", "image/webp")}
 
 

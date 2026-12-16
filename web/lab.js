@@ -158,7 +158,7 @@ function play(oneOnly) {
 }
 
 function buildBasisTable() {
-  const groupSize = narrow.matches ? 6 : 16;
+  const groupSize = narrow.matches ? 6 : 9;
   const groups = document.createDocumentFragment();
   basisColumns = [];
   for (let start = 0; start < photons.length; start += groupSize) {
@@ -220,6 +220,10 @@ narrow.addEventListener("change", buildBasisTable);
 function loadPhotons(fullSequence) {
   stop();
   photons = fullSequence;
+  byId("lastPhoton").textContent = photons.length;
+  byId("photonIndex").max = photons.length;
+  byId("photonIndex").value = "";
+  byId("searchButton").disabled = false;
   const eve = photons[0].eveBasis !== null;
   duration = eve ? 4200 : 2600;
   byId("eve").setAttribute("visibility", eve ? "visible" : "hidden");
@@ -421,7 +425,7 @@ for (const link of document.querySelectorAll('a[href="#help"]')) {
 for (const preset of document.querySelectorAll(".presets button")) {
   preset.onclick = () => {
     if (byId("send").disabled) return;
-    byId("eveEnabled").checked = preset.dataset.eve === "on";
+    byId(preset.dataset.eve === "on" ? "eveEnabled" : "directMode").checked = true;
     byId("settings").requestSubmit();
   };
 }
@@ -432,4 +436,14 @@ byId("jump").onchange = event => {
   if (section === "help") byId("help").open = true;
   location.hash = section;
   event.target.selectedIndex = 0;
+};
+
+byId("search").onsubmit = event => {
+  event.preventDefault();
+  const index = byId("photonIndex").valueAsNumber - 1;
+  replayPhoton(index);
+  const scroll = byId("basisScroll");
+  const cell = basisColumns[index][0];
+  scroll.scrollTop += cell.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 1;
+  byId("channel").scrollIntoView({block: "nearest"});
 };
