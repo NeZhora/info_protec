@@ -411,3 +411,11 @@ transmit(false);
 document.querySelector('a[href="#help"]').addEventListener("click", () => {
   byId("help").open = true;
 });
+
+for (const preset of document.querySelectorAll(".presets button")) {
+  preset.onclick = () => {
+    if (byId("send").disabled) return;
+    byId("eveEnabled").checked = preset.dataset.eve === "on";
+    byId("settings").requestSubmit();
+  };
+}
