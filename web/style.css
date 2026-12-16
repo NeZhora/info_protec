@@ -39,23 +39,20 @@ small { font-size: 10px; }
 .shortcuts a:hover { text-decoration: underline; }
 #jump { margin-left: auto; width: 142px; height: 19px; font: 13px var(--font); }
 nav { display: grid; grid-template-columns: 78px 111px 64px 158px 112px 97px; margin: 5px 0; }
-/* Архивная панель 620 × 48. Подписи отделены от рисунков для русской навигации. */
 nav a {
   font: bold 13px/14px var(--font); color: black; text-align: center;
   text-decoration: none; letter-spacing: -.45px;
 }
 nav a:visited { color: black; }
 nav a:hover { color: var(--red); text-decoration: underline; }
+/* Два ряда иллюстраций по три раздела. */
 nav a::after {
-  content: ""; display: block; width: 64px; height: 34px; margin: auto;
-  background: url("/ushp_buttonbar.gif") var(--icon) bottom no-repeat;
+  content: ""; display: block; width: 60px; height: 45px; margin: auto;
+  background: url("/navigation.webp") var(--column, 0%) var(--row, 0%) / 300% 200% no-repeat;
 }
-nav a:nth-child(1) { --icon: -6px; }
-nav a:nth-child(2) { --icon: -96px; }
-nav a:nth-child(3) { --icon: -183px; }
-nav a:nth-child(4) { --icon: -299px; }
-nav a:nth-child(5) { --icon: -437px; }
-nav a:nth-child(6) { --icon: -549px; }
+nav a:nth-child(3n+2) { --column: 50%; }
+nav a:nth-child(3n) { --column: 100%; }
+nav a:nth-child(n+4) { --row: 100%; }
 .columns { display: grid; grid-template-columns: 160px 448px; gap: 12px; }
 aside { position: relative; }
 aside::after { content: ""; position: absolute; top: 0; bottom: 0; right: -6px; border-right: 1px solid var(--link); }
