@@ -87,15 +87,14 @@ dd { font-weight: bold; color: var(--red); margin: 0; }
 .direct { background: var(--green); }
 .diagonal { background: var(--blue); }
 #scene {
-  display: block; width: 100%; height: 216px; flex: 1; border-block: 1px solid #999;
+  display: block; width: 100%; height: 240px; flex: 1; border-block: 1px solid #999;
   background: #fff;
 }
 .tracks { stroke: #999; fill: none; stroke-width: 2; }
 #incoming { stroke-dasharray: 4 5; }
 .instrument { fill: var(--lavender); stroke: var(--link); stroke-width: 2; }
 .needle { stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.who { font-size: 15px; font-weight: bold; fill: var(--link); }
-#eve .who { fill: var(--red); }
+.who { font-size: 14px; font-weight: bold; fill: white; }
 .caption, .port text { fill: var(--link); font-size: 13px; }
 .port circle { fill: white; stroke: var(--link); }
 .port .needle { color: var(--link); }
@@ -142,8 +141,16 @@ th { background: var(--lavender); padding: 3px; }
 #basisTable tbody tr:first-child { background: var(--gold); }
 #basisTable .chosen { background: var(--lavender); }
 .statusbar { border-top: 3px solid var(--orange); background: var(--stripe); padding: 6px; justify-content: space-between; font-size: 11px; }
+.sticker {
+  display: flex; align-items: center; justify-content: center;
+  font-weight: bold; line-height: 1.15; padding: 4px 0;
+}
+.sticker svg { width: 66px; }
+.sticker span { transform: rotate(-4deg); }
+.sticker:hover svg, .sticker:focus-visible svg { transform: rotate(7deg); }
 @media (max-width: 800px) {
   .columns { grid-template-columns: 156px 1fr; }
+  aside .sticker { display: none; }
   aside { grid-column: 1 / -1; grid-row: 2; }
   #stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 0 12px; }
   .banner b { font-size: 13px; }
@@ -162,7 +169,7 @@ th { background: var(--lavender); padding: 3px; }
   #settings { grid-template-columns: 1fr 1fr; gap: 7px; }
   #settings label:first-child { grid-column: 1 / -1; }
   .presets { display: flex; justify-content: space-around; padding: 1px; }
-  .setup h3 { display: none; }
+  .setup h3, .setup .sticker { display: none; }
   #stats { grid-template-columns: repeat(2,1fr); }
   #stats div { padding: 3px 0; }
   .legend { font-size: 10px; gap: 6px; }

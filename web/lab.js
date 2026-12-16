@@ -30,12 +30,18 @@ function rotate(element, angle) {
 function resize() {
   const width = byId("scene").getBoundingClientRect().width;
   const compact = width < 500;
+  const scale = Math.min(1, width / 500);
+  const inset = Math.round(98 * (1 - scale));
+  for (const portrait of document.querySelectorAll(".portrait")) {
+    portrait.setAttribute("transform", "translate(0 -57) scale(" + scale + ") translate(0 57)");
+  }
   const left = compact ? 37 : width * 0.10;
   const right = width - (compact ? 58 : width * 0.12);
   const middle = left + (right - left) * (photons[0]?.eveBasis != null ? 0.70 : 0.61);
   position(byId("eve"), (left + middle) / 2, 108);
   layout = {left, middle, right, y: 108, spread: 52};
-  byId("scene").setAttribute("viewBox", "0 0 " + width + " 216");
+  byId("scene").setAttribute("viewBox", `0 ${-56 + inset} ${width} ${240 - inset}`);
+  byId("scene").style.height = (240 - inset) + "px";
   position(byId("source"), left, 108);
   position(byId("analyzer"), middle, 108);
   byId("incoming").setAttribute("d", "M" + left + " 108H" + middle);
@@ -408,9 +414,9 @@ new ResizeObserver(resize).observe(byId("scene"));
 resize();
 transmit(false);
 
-document.querySelector('a[href="#help"]').addEventListener("click", () => {
-  byId("help").open = true;
-});
+for (const link of document.querySelectorAll('a[href="#help"]')) {
+  link.addEventListener("click", () => { byId("help").open = true; });
+}
 
 for (const preset of document.querySelectorAll(".presets button")) {
   preset.onclick = () => {

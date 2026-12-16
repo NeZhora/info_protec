@@ -11,13 +11,14 @@ from bb84 import CHECK_BITS, transmit
 
 WEB = Path(__file__).resolve().parent / "web"
 ASSETS = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
-          "/lab.js": ("lab.js", "text/javascript")}
+          "/lab.js": ("lab.js", "text/javascript"),
+          "/participants.webp": ("participants.webp", "image/webp")}
 
 
 class LabHandler(BaseHTTPRequestHandler):
     def send_data(self, status, data, media_type):
         self.send_response(status)
-        self.send_header("Content-Type", media_type + "; charset=utf-8")
+        self.send_header("Content-Type", media_type if media_type.startswith("image/") else media_type + "; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()

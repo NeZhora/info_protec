@@ -67,6 +67,18 @@
       <button data-eve="off">Без перехвата</button>
       <button data-eve="on">С перехватом Евы</button>
     </div>
+    <a class="sticker" href="#journal">
+      <svg viewBox="0 0 66 54" aria-hidden="true">
+        <g transform="rotate(-13 33 27)" stroke="#330099" stroke-width="2">
+          <rect x="7" y="12" width="50" height="32" fill="#ccccff" stroke="white" stroke-width="8"/>
+          <path fill="#fff" d="M7 12H57V44H7Z"/>
+          <path fill="#ccf" d="M7 44L32 23L57 44Z"/>
+          <path fill="#eee" d="M7 12L32 33L57 12Z"/>
+        </g>
+        <path fill="#f90" stroke="#309" d="M48 4L51 11L60 9L55 16L61 22L52 21L49 29L46 21L37 22L43 16L38 9L46 11Z"/>
+      </svg>
+      <span>Журнал<br>фотонов »</span>
+    </a>
   </section>
   <aside>
     <div id="report" hidden>
@@ -74,6 +86,13 @@
       <div id="decision" role="status"></div>
       <dl id="stats"></dl>
     </div>
+    <a class="sticker" href="#help">
+      <svg viewBox="0 0 66 54" aria-hidden="true">
+        <path fill="#fff" stroke="#309" stroke-width="2" d="M10 37L3 36L9 29L3 22L12 20L10 11L20 13L23 4L31 10L39 3L43 12L55 9L53 18L63 21L57 28L63 36L51 36L51 44L40 41L22 51L25 42L12 45Z"/>
+        <text transform="rotate(-9 32 30)" x="32" y="35" text-anchor="middle" fill="#c00" font-size="18" font-weight="bold">25%</text>
+      </svg>
+      <span>Почему<br>столько? »</span>
+    </a>
   </aside>
 
 
@@ -83,7 +102,7 @@
       <span><i class="dot direct"></i>Прямой базис (+) <b>↔ ↕</b></span>
       <span><i class="dot diagonal"></i>Диагональный (×) <b>⤢ ⤡</b></span>
     </div>
-    <svg id="scene" role="img" aria-labelledby="sceneTitle" viewBox="0 0 800 216">
+    <svg id="scene" role="img" aria-labelledby="sceneTitle" viewBox="0 -56 800 240">
       <title id="sceneTitle">Передача фотона от Алисы к измерителю Боба</title>
       <defs>
         <g id="polar"><path d="M-10 0H10 M-6 -4L-10 0L-6 4 M6 -4L10 0L6 4"/></g>
@@ -93,19 +112,46 @@
         <path id="path0"/><path id="path1"/>
       </g>
       <g id="source" text-anchor="middle">
-        <text y="-48" class="who">Алиса</text>
+        <g class="portrait" aria-hidden="true">
+          <circle cy="-105" r="44" fill="#ccccff"/>
+          <svg x="-49" y="-155" width="98" height="98" viewBox="0.03 0.015 0.94 0.94" overflow="hidden">
+            <image href="/participants.webp" width="3" height="1"/>
+          </svg>
+        </g>
+        <g transform="rotate(-4 0 -54)">
+          <rect x="-32" y="-66" width="64" height="22" fill="#330099"/>
+          <text y="-50" class="who">Алиса</text>
+        </g>
         <circle r="25" class="instrument"/>
         <use href="#polar" id="emitter" class="needle"/>
         <text y="49" id="sentAngle" class="caption"></text>
       </g>
       <g id="eve" visibility="hidden" text-anchor="middle">
-        <text y="-48" class="who">Ева</text>
+        <g class="portrait" aria-hidden="true">
+          <circle cy="-105" r="44" fill="#ffcc00"/>
+          <svg x="-49" y="-155" width="98" height="98" viewBox="1.03 0.015 0.94 0.94" overflow="hidden">
+            <image href="/participants.webp" width="3" height="1"/>
+          </svg>
+        </g>
+        <g transform="rotate(4 0 -54)">
+          <rect x="-32" y="-66" width="64" height="22" fill="#cc0000"/>
+          <text y="-50" class="who">Ева</text>
+        </g>
         <rect x="-23" y="-23" width="46" height="46" rx="14" fill="#fff4c0" stroke="#ff9900"/>
         <path id="eveAxes" class="needle" d="M-13 0H13 M0 -13V13"/>
         <text y="49" id="eveCaption" class="caption"></text>
       </g>
       <g id="analyzer" text-anchor="middle">
-        <text y="-48" class="who">Боб</text>
+        <g class="portrait" aria-hidden="true">
+          <circle cy="-105" r="44" fill="#92e9dd"/>
+          <svg x="-49" y="-155" width="98" height="98" viewBox="2.03 0.015 0.94 0.94" overflow="hidden">
+            <image href="/participants.webp" width="3" height="1"/>
+          </svg>
+        </g>
+        <g transform="rotate(-3 0 -54)">
+          <rect x="-32" y="-66" width="64" height="22" fill="#330099"/>
+          <text y="-50" class="who">Боб</text>
+        </g>
         <rect x="-24" y="-24" width="48" height="48" rx="8" class="instrument"/>
         <path id="axes" class="needle" d="M-13 0H13 M0 -13V13"/>
         <text y="49" id="basisName" class="caption"></text>
