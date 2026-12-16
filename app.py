@@ -6,7 +6,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from bb84 import transmit
+from bb84 import CHECK_BITS, transmit
 
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -42,7 +42,10 @@ class LabHandler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(size))
             if not isinstance(payload, dict):
                 raise ValueError("Ожидается объект с сообщением.")
-            result = transmit(payload.get("message"))
+            result = transmit(payload.get("message"),
+                              eve_enabled=payload.get("eveEnabled", False),
+                              threshold=payload.get("threshold", 0.0),
+                              check_bits=payload.get("checkBits", CHECK_BITS))
             status = 200
         except (ValueError, UnicodeError) as exc:
             status, result = 400, {"error": str(exc)}
