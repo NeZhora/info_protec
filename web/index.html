@@ -12,7 +12,21 @@
 <body>
 <main>
   <header><span class="protocol">BB84</span><h1>Поляризация фотонов</h1></header>
-  <p class="intro">Алиса посылает фотон. Боб выбирает базис и измеряет один бит.</p>
+  <p class="intro">Сравните распределение ключа в идеальном канале и при перехвате каждого фотона.</p>
+  <section class="board setup">
+    <form id="settings">
+      <label>Сообщение Алисы<input id="message" value="Привет, Боб!" maxlength="128" required></label>
+      <label>Проверить битов<input id="checkBits" type="number" min="0" max="1024" value="16" required></label>
+      <label>Порог, %<input id="threshold" type="number" min="0" max="100" step="0.01" value="0" required></label>
+      <label class="toggle"><input id="eveEnabled" type="checkbox">Перехват Евы</label>
+      <button id="send" class="primary">Запустить</button>
+    </form>
+    <p id="error" role="alert" hidden></p>
+    <div id="report" hidden>
+      <div id="decision" role="status"></div>
+      <dl id="stats"></dl>
+    </div>
+  </section>
 
   <section class="board" aria-label="Передача фотонов">
     <div class="legend">
@@ -34,6 +48,12 @@
         <use href="#polar" id="emitter" class="needle"/>
         <text y="49" id="sentAngle" class="caption"></text>
       </g>
+      <g id="eve" visibility="hidden" text-anchor="middle">
+        <text y="-48" class="who">Ева</text>
+        <rect x="-23" y="-23" width="46" height="46" rx="14" fill="#fff3de" stroke="#b7772c"/>
+        <path id="eveAxes" class="needle" d="M-13 0H13 M0 -13V13"/>
+        <text y="49" id="eveCaption" class="caption"></text>
+      </g>
       <g id="analyzer" text-anchor="middle">
         <text y="-48" class="who">Боб</text>
         <rect x="-24" y="-24" width="48" height="48" rx="8" class="instrument"/>
@@ -51,25 +71,25 @@
     <div class="reading"><b id="number">Фотон 1</b><span id="explanation" role="status">Готовим передачу…</span></div>
     <footer>
       <div class="controls"><button id="play" class="primary" disabled>Пуск</button><button id="step" disabled>Один фотон</button></div>
+      <button id="findError" hidden>Показать ошибку</button>
     </footer>
     <div class="sequence">
-      <h2>Базисы всех фотонов</h2>
-      <p class="hint">Каждый столбец — один фотон. Нажми его номер, чтобы увидеть измерение.</p>
+      <h2>Журнал фотонов</h2>
+      <p class="hint">Выберите номер фотона для повтора. В ячейках указаны базис и бит. Строка «Совпали?» сравнивает базисы Алисы и Боба. Участники раскрывают базисы и только проверочные биты. Полный журнал и действия Евы видны студенту.</p>
       <div id="basisScroll" class="scroll" tabindex="0" role="region" aria-label="Полные последовательности базисов">
         <table id="basisTable" aria-label="Базисы Алисы и Боба по номеру фотона"></table>
       </div>
+      <p class="hint">— отброшен · К кандидат в ключ · П проверка · ! ошибка проверки</p>
+      <details><summary>Почему ожидается 25% ошибок?</summary>
+        <p>При совпавших базисах Алисы и Боба Ева выбирает другой базис в половине случаев. Тогда Боб получает случайный бит и ошибается с вероятностью ½. При полном перехвате ожидаемая доля ошибок равна ½ × ½ = 25%.</p>
+        <p>QBER равен числу ошибок, делённому на число проверенных битов. Маленькая выборка может пропустить перехват. Сравните несколько запусков с 4, 16 и 128 проверочными битами.</p>
+      </details>
     </div>
   </section>
 
-  <section id="transfer" class="board">
-    <h2>Передача битов сообщения</h2>
-    <form id="settings">
-      <label for="message">Текст Алисы</label>
-      <div class="formline"><input id="message" value="Привет, Боб!" maxlength="128" required><button id="send" class="primary">Отправить</button></div>
-      <p id="error" role="alert" hidden></p>
-    </form>
-    <div id="result" hidden>
-      <p id="summary"></p>
+  <section id="transfer" hidden class="board">
+    <h2>Передача сообщения · XOR</h2>
+    <div id="result">
       <div class="bit-controls">
         <button id="bitPlay">Повторить передачу</button><button id="bitStep">Один бит</button>
         <button id="bitEnd">К результату</button>
